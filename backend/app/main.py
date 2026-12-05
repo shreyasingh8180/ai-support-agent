@@ -1,3 +1,7 @@
+import os
+from fastapi.middleware.cors import CORSMiddleware
+from .security import require_key
+
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -9,7 +13,13 @@ from .policy_routes import router as policy_router
 
 app = FastAPI(title="Support Agent API")
 
-app.include_router(policy_router)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:5173")],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(policy_router, dependencies=[Depends(require_key)])
 
 
 @app.get("/health")
@@ -18,7 +28,7 @@ def health():
 
 
 # No login yet: anyone can read any order. Add the ownership check before deploying real routes.
-@app.get("/orders/{order_id}")
+@app.get("/orders/{order_id}", dependencies=[Depends(require_key)])
 def get_order(order_id: int, db: Session = Depends(get_db)):
     order = db.get(Order, order_id)
     if order is None:
@@ -32,7 +42,7 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
         "ordered_at": order.ordered_at.isoformat(),
     }
 
-@app.get("/customers/{customer_id}/orders")
+@app.get("/customers/{customer_id}/orders", dependencies=[Depends(require_key)])
 def get_customer_orders(customer_id: int, db: Session = Depends(get_db)):
     customer = db.get(Customer, customer_id)
     if customer is None:
