@@ -55,3 +55,13 @@ class Message(Base):
     role: Mapped[str] = mapped_column(String(20))  # user or assistant
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(200), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(20))  # customer or admin
+    customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id"))

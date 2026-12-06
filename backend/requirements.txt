@@ -5,6 +5,10 @@ psycopg[binary]
 pgvector
 langgraph
 langchain-groq
-python-dotenv
-pytest
 google-genai
+python-dotenv
+python-multipart
+pyjwt
+bcrypt
+pytest
+httpx
