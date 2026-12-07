@@ -108,3 +108,36 @@ export async function streamChat(
     }
   }
 }
+
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
+
+export type Approval = {
+  approval_id: number
+  refund_id: number
+  customer: string
+  order_id: number
+  item: string
+  amount: number
+  reason: string
+  decision: ApprovalStatus
+  requested_at: string | null
+  decided_by: string | null
+  decided_at: string | null
+}
+
+export const fetchApprovals = (token: string, status: ApprovalStatus) =>
+  getJson<Approval[]>(`/admin/approvals?status=${status}`, token)
+
+export async function decideApproval(
+  token: string,
+  approvalId: number,
+  decision: 'approved' | 'rejected',
+): Promise<void> {
+  const res = await fetch(`${API_URL}/admin/approvals/${approvalId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ decision }),
+  })
+  if (res.status === 401) throw new AuthError('Session expired')
+  if (!res.ok) throw new Error(await errorText(res))
+}

@@ -24,6 +24,7 @@ class Order(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     status: Mapped[str] = mapped_column(String(20))  # processing, shipped, delivered, cancelled
     ordered_at: Mapped[datetime]
+    delivered_at: Mapped[datetime | None]  # UTC, set when status becomes delivered
 
 
 class Refund(Base):

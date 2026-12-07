@@ -30,7 +30,7 @@ export default function Login({ onLogin }: Props) {
 
   return (
     <form className="card login" onSubmit={submit}>
-      <h1>Support Agent</h1>
+      <h1>Customer Support Agent</h1>
       <p className="muted">Sign in to chat with the store's AI assistant.</p>
 
       <label>

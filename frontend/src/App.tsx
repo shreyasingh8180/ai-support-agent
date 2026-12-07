@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AuthError, fetchMe, loadToken, saveToken } from './api'
 import type { User } from './api'
+import Admin from './Admin'
 import Chat from './Chat'
 import Login from './Login'
 
@@ -62,7 +63,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <strong>Support Agent</strong>
+        <strong>Customer Support Agent</strong>
         <span className="spacer" />
         <span className="muted">{user.email}</span>
         <span className="badge">{user.role}</span>
@@ -74,9 +75,7 @@ export default function App() {
       {user.role === 'customer' ? (
         <Chat token={token} onAuthError={logout} />
       ) : (
-        <main className="center">
-          <p className="muted">The admin approvals dashboard arrives on day 9.</p>
-        </main>
+        <Admin token={token} onAuthError={logout} />
       )}
     </div>
   )
